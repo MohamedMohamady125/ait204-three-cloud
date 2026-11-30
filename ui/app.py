@@ -20,12 +20,14 @@ st.set_page_config(page_title="Linear Regression Lab", page_icon="📈", layout=
 
 
 def _secret(name: str, default: str = "") -> str:
+    # Environment first (local dev); st.secrets only as fallback so local
+    # runs without a secrets.toml don't trigger "No secrets found" warnings.
+    if name in os.environ:
+        return os.environ[name]
     try:
-        if name in st.secrets:
-            return st.secrets[name]
+        return st.secrets[name]
     except Exception:
-        pass
-    return os.environ.get(name, default)
+        return default
 
 
 API_URL = _secret("API_URL", "http://localhost:8000").rstrip("/")
@@ -190,53 +192,79 @@ with tab_train:
                     st.error(resp.text)
                 else:
                     data = resp.json()
-                    run_id = data["run_id"]
-                    detail = requests.get(
-                        f"{API_URL}/runs/{run_id}", timeout=15
-                    ).json()
-                    losses = [v for v in detail.get("loss_history", []) if v is not None]
-                    if losses:
-                        chart_slot.line_chart(
-                            pd.DataFrame({"training loss (MSE)": losses}),
-                            height=280,
-                        )
+                    status.update(
+                        label=(
+                            "Run diverged"
+                            if data["status"] == "diverged"
+                            else "Training complete"
+                        ),
+                        state=(
+                            "error" if data["status"] == "diverged" else "complete"
+                        ),
+                    )
+                    chart_slot.empty()
+                    # Persist so results survive Streamlit reruns.
+                    st.session_state["last_train"] = {
+                        "data": data,
+                        "params": payload,
+                        "dataset": dataset,
+                    }
+                    st.session_state["last_run_id"] = data["run_id"]
 
-                    if data["status"] == "diverged":
-                        status.update(label="Run diverged", state="error")
-                        st.error(
-                            "The loss blew up before finishing — the learning "
-                            "rate is too high for this dataset. Try 0.01."
-                        )
-                    else:
-                        status.update(label="Training complete", state="complete")
-                        m = data["metrics"]
-                        c1, c2, c3 = st.columns(3)
-                        c1.metric("MSE (test)", f"{m['mse']:.4f}")
-                        c2.metric("MAE (test)", f"{m['mae']:.4f}")
-                        c3.metric("R² (test)", f"{m['r2']:.4f}")
+        # Rendered outside the button block: survives reruns and tab switches.
+        last = st.session_state.get("last_train")
+        if last:
+            data, params, dset = last["data"], last["params"], last["dataset"]
+            st.subheader("Latest run")
+            st.caption(
+                f"run `{data['run_id'][:8]}…` · lr={params['lr']} · "
+                f"batch={params['batch_size']} · epochs={params['epochs']} · "
+                f"dataset `{dset['name']}`"
+            )
+            try:
+                detail = requests.get(
+                    f"{API_URL}/runs/{data['run_id']}", timeout=15
+                ).json()
+                losses = [
+                    v for v in detail.get("loss_history", []) if v is not None
+                ]
+                if losses:
+                    st.line_chart(
+                        pd.DataFrame({"training loss (MSE)": losses}), height=280
+                    )
+            except Exception:
+                pass
 
-                        w = data["weights"]
-                        st.markdown(
-                            f"Fitted line: `ŷ = {w['weight']:.4f}·x + "
-                            f"{w['bias']:.4f}`  ·  true line: "
-                            f"`y = {dataset['slope']}·x + {dataset['intercept']}`"
-                        )
-                        # Fitted line overlay vs the true generating line.
-                        xs = [x / 10.0 for x in range(-100, 101)]
-                        overlay = pd.DataFrame(
-                            {
-                                "x": xs,
-                                "fitted": [
-                                    w["weight"] * x + w["bias"] for x in xs
-                                ],
-                                "true line": [
-                                    dataset["slope"] * x + dataset["intercept"]
-                                    for x in xs
-                                ],
-                            }
-                        ).set_index("x")
-                        st.line_chart(overlay, height=280)
-                    st.session_state["last_run_id"] = run_id
+            if data["status"] == "diverged":
+                st.error(
+                    "The loss blew up before finishing. The learning rate "
+                    "is too high for this dataset. Try 0.01."
+                )
+            else:
+                m = data["metrics"]
+                c1, c2, c3 = st.columns(3)
+                c1.metric("MSE (test)", f"{m['mse']:.4f}")
+                c2.metric("MAE (test)", f"{m['mae']:.4f}")
+                c3.metric("R² (test)", f"{m['r2']:.4f}")
+
+                w = data["weights"]
+                st.markdown(
+                    f"Fitted line: `ŷ = {w['weight']:.4f}·x + "
+                    f"{w['bias']:.4f}`  ·  true line: "
+                    f"`y = {dset['slope']}·x + {dset['intercept']}`"
+                )
+                # Fitted line overlay vs the true generating line.
+                xs = [x / 10.0 for x in range(-100, 101)]
+                overlay = pd.DataFrame(
+                    {
+                        "x": xs,
+                        "fitted": [w["weight"] * x + w["bias"] for x in xs],
+                        "true line": [
+                            dset["slope"] * x + dset["intercept"] for x in xs
+                        ],
+                    }
+                ).set_index("x")
+                st.line_chart(overlay, height=280)
     else:
         st.info("No datasets yet. Seed the database or create one above.")
 
