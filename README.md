@@ -2,14 +2,14 @@
 
 **Name:** Mohamed Mohamady
 **Section:** AIT-204 *(fill in your section number)*
-**Streamlit Cloud URL:** *(pending deploy, see docs/DEPLOY.md)*
-**Render.com URL:** *(pending deploy, see docs/DEPLOY.md)*
-**Supabase project ref:** *(pending deploy, see docs/DEPLOY.md)*
+**Streamlit Cloud URL:** https://ait204-three-cloud-lunfxvzfneyhxvyarrdzps.streamlit.app
+**API URL:** https://api-production-53897ffc.up.railway.app *(FastAPI tier on Railway; Render account pending reinstatement, deploys via `render.yaml` unchanged)*
+**Supabase project ref:** `tdcotsqayownmubtcabg`
 **Migration files:** [`db/migrations/001_init.sql`](db/migrations/001_init.sql)
 
 An interactive demo that trains a PyTorch linear regression in real time and
 saves every run for comparison. Streamlit Community Cloud serves the UI,
-FastAPI on Render hosts the model, and Supabase Postgres holds the synthetic
+a FastAPI service hosts the model, and Supabase Postgres holds the synthetic
 dataset parameters, the run history, and the prediction log. The Streamlit
 process contains no model code and no SQL: every training job and prediction
 goes over HTTPS to the API, and the Run History tab reads Supabase through
