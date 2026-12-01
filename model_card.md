@@ -3,7 +3,7 @@
 ## Model details
 - **Type:** Univariate linear regression, `ŷ = w·x + b`, implemented as `torch.nn.Linear(1, 1)`.
 - **Training:** Mini-batch stochastic gradient descent (`torch.optim.SGD`) minimizing mean squared error. Hyperparameters (learning rate, batch size, epochs) are chosen per run by the user.
-- **Developed for:** AIT-204, as an interactive teaching demo of gradient descent behavior under different noise and learning-rate settings.
+- **Developed for:** CST-435 (Search Engines and Data Mining), as an interactive teaching demo of gradient descent behavior under different noise and learning-rate settings.
 
 ## Intended use
 Show a non-technical audience how training converges or diverges, and how noise in the data limits achievable accuracy. It is a pedagogical tool, not a production forecasting model.

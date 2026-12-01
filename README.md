@@ -1,7 +1,7 @@
-# Three-Cloud Linear Regression Lab (AIT-204)
+# Three-Cloud Linear Regression Lab (CST-435)
 
 **Name:** Mohamed Mohamady
-**Section:** AIT-204 *(fill in your section number)*
+**Section:** CST-435, Search Engines and Data Mining Lecture & Lab
 **Streamlit Cloud URL:** https://ait204-three-cloud-lunfxvzfneyhxvyarrdzps.streamlit.app
 **API URL (FastAPI tier):** https://api-production-53897ffc.up.railway.app
 **Hosting note:** The FastAPI service runs on Railway instead of Render.com. My new Render account was auto-suspended at signup ("suspicious activity") before any deploy; a support appeal is filed. Railway fills the same role in the architecture: a managed cloud host serving the model API over HTTPS. The repo still includes a ready `render.yaml`, so the service deploys to Render unchanged once the account is restored.
