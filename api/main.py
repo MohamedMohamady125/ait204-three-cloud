@@ -39,8 +39,9 @@ app = FastAPI(
 
 
 def _git_sha() -> str:
-    # Render exposes the deployed commit; fall back to local git for dev.
-    sha = os.environ.get("RENDER_GIT_COMMIT")
+    # Render exposes the deployed commit; GIT_SHA covers other hosts;
+    # local git covers dev.
+    sha = os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("GIT_SHA")
     if sha:
         return sha
     try:
