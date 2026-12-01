@@ -3,7 +3,8 @@
 **Name:** Mohamed Mohamady
 **Section:** AIT-204 *(fill in your section number)*
 **Streamlit Cloud URL:** https://ait204-three-cloud-lunfxvzfneyhxvyarrdzps.streamlit.app
-**API URL:** https://api-production-53897ffc.up.railway.app *(FastAPI tier on Railway; Render account pending reinstatement, deploys via `render.yaml` unchanged)*
+**API URL (FastAPI tier):** https://api-production-53897ffc.up.railway.app
+**Hosting note:** The FastAPI service runs on Railway instead of Render.com. My new Render account was auto-suspended at signup ("suspicious activity") before any deploy; a support appeal is filed. Railway fills the same role in the architecture: a managed cloud host serving the model API over HTTPS. The repo still includes a ready `render.yaml`, so the service deploys to Render unchanged once the account is restored.
 **Supabase project ref:** `tdcotsqayownmubtcabg`
 **Migration files:** [`db/migrations/001_init.sql`](db/migrations/001_init.sql)
 
