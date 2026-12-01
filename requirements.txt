@@ -1,5 +1,5 @@
 # Streamlit tier (Streamlit Community Cloud installs this file).
 # No torch here: the model lives only in the FastAPI tier (api/requirements.txt).
-streamlit==1.42.0
-requests==2.32.3
-pandas==2.2.3
+streamlit>=1.42
+requests>=2.32
+pandas>=2.3
